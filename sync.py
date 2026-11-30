@@ -6,13 +6,13 @@ CC = ['tr','us','gb','de','fr','nl','it','es','at','ch','be','se','no','dk','fi'
 OUT = pathlib.Path('site-sync'); (OUT/'media').mkdir(parents=True, exist_ok=True)
 S = requests.Session(); S.headers['User-Agent'] = 'Mozilla/5.0'
 def get(url, **p):
-    for i in range(3):
+    for i in range(2):
         try:
-            r = S.get(url, params=p, timeout=25)
+            r = S.get(url, params=p, timeout=10)
             if r.status_code == 200: return r
             if r.status_code == 404: return None
         except Exception: pass
-        time.sleep(1.5*(i+1))
+        time.sleep(1)
     return None
 apps = {}
 for cc in CC:
@@ -27,7 +27,7 @@ for cc in CC:
     time.sleep(0.3)
 reviews = []
 for aid, a in apps.items():
-    for cc in a['countries']:
+    for cc in sorted(set(['tr','us']) | set(a['ratings'])):
         r = get(f'https://itunes.apple.com/{cc}/rss/customerreviews/page=1/id={aid}/sortby=mostrecent/json')
         try: ents = r.json()['feed'].get('entry') if r else None
         except Exception: ents = None
