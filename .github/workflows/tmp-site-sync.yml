@@ -1,0 +1,22 @@
+name: tmp site sync
+on:
+  push:
+    branches: [tmp/site-sync]
+permissions:
+  contents: write
+jobs:
+  sync:
+    if: "!contains(github.event.head_commit.message, 'site sync data')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests
+      - env:
+          KNOWN_IDS: 6749717150,6753858412,6752963544,6763154379,6762048040,6756529997,6754051491,6758898513,6757409990,6757623372,6754631725,6755661903,6755406004,6799780769,6782044705,6792917033,6787389662
+        run: python sync.py
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add site-sync && git commit -m "site sync data" && git push
